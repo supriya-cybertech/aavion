@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "clause_id": "DGCA-BAG-001",
+      "title": "Domestic Baggage Liability Cap - Hard Shell",
+      "category": "hard_shell",
+      "cap_inr": 20000,
+      "depreciation_rate_per_year": 0.10,
+      "allowance_inr": 0,
+      "text": "For hard-shell suitcases on domestic flights, carrier liability is capped at INR 20,000 per bag. Depreciation applied at 10% per year of item age. No additional allowance for cosmetic damage."
+    },
+    {
+      "clause_id": "DGCA-BAG-002",
+      "title": "Domestic Baggage Liability Cap - Soft Shell",
+      "category": "soft_shell",
+      "cap_inr": 15000,
+      "depreciation_rate_per_year": 0.15,
+      "allowance_inr": 0,
+      "text": "For soft-shell bags/duffels on domestic flights, carrier liability is capped at INR 15,000 per bag. Higher depreciation at 15% per year due to material wear susceptibility. No cosmetic damage allowance."
+    },
+    {
+      "clause_id": "DGCA-BAG-003",
+      "title": "Wheel & Handle Damage Allowance",
+      "category": "wheels_handles",
+      "cap_inr": 3000,
+      "depreciation_rate_per_year": 0.20,
+      "allowance_inr": 500,
+      "text": "Functional damage to wheels, telescopic handles, or pull straps qualifies for additional INR 500 allowance above base cap. Depreciation at 20% per year for moving parts. Maximum component payout INR 3,000."
+    },
+    {
+      "clause_id": "DGCA-BAG-004",
+      "title": "Delayed Baggage Interim Relief",
+      "category": "delayed_bag",
+      "cap_inr": 5000,
+      "depreciation_rate_per_year": 0.0,
+      "allowance_inr": 2000,
+      "text": "For bags delayed >24 hours, passengers eligible for interim relief up to INR 5,000 for essential purchases. Additional INR 2,000 allowance if delay exceeds 72 hours. No depreciation - fixed relief amount."
+    },
+    {
+      "clause_id": "DGCA-BAG-005",
+      "title": "High-Value Item Declaration Requirement",
+      "category": "high_value",
+      "cap_inr": 50000,
+      "depreciation_rate_per_year": 0.08,
+      "allowance_inr": 0,
+      "text": "Items declared value >INR 20,000 require pre-flight declaration with proof of value. Liability cap extends to INR 50,000 with reduced depreciation at 8%/year. Undeclared high-value items revert to standard category caps."
+    },
+    {
+      "clause_id": "DGCA-BAG-006",
+      "title": "Fraud Triage - Temporal Anomaly Threshold",
+      "category": "fraud_triage",
+      "cap_inr": 0,
+      "depreciation_rate_per_year": 0.0,
+      "allowance_inr": 0,
+      "text": "Claims submitted >60 minutes after baggage retrieval (T_retrieval - T_submission > 60 min) trigger mandatory fraud review. Visual evidence must show damage consistent with reported timeline. Auto-escalation to fraud team if delta_t > 120 min."
+    },
+    {
+      "clause_id": "DGCA-BAG-007",
+      "title": "International Flight Liability - Montreal Convention",
+      "category": "hard_shell",
+      "cap_inr": 170000,
+      "depreciation_rate_per_year": 0.07,
+      "allowance_inr": 0,
+      "text": "For international flights under Montreal Convention, liability capped at ~1,288 SDR (~INR 170,000). Depreciation at 7%/year. Applies only to verified international itineraries with proper documentation."
+    },
+    {
+      "clause_id": "DGCA-BAG-008",
+      "title": "Cosmetic Damage Exclusion",
+      "category": "hard_shell",
+      "cap_inr": 0,
+      "depreciation_rate_per_year": 0.0,
+      "allowance_inr": 0,
+      "text": "Superficial scratches, scuffs, or cosmetic marks not affecting structural integrity or functionality are excluded from compensation. Visual audit must demonstrate functional impairment for payout eligibility."
+    },
+    {
+      "clause_id": "DGCA-BAG-009",
+      "title": "Airport Assistance - Mobility Equipment",
+      "category": "airport_assistance",
+      "cap_inr": 100000,
+      "depreciation_rate_per_year": 0.05,
+      "allowance_inr": 5000,
+      "text": "Damage to wheelchairs, mobility aids, or medical equipment during airport handling: liability up to INR 100,000 with minimal 5%/year depreciation. Additional INR 5,000 for immediate replacement rental costs."
+    },
+    {
+      "clause_id": "DGCA-BAG-010",
+      "title": "Claim Filing Time Limit",
+      "category": "fraud_triage",
+      "cap_inr": 0,
+      "depreciation_rate_per_year": 0.0,
+      "allowance_inr": 0,
+      "text": "Damage claims must be filed within 7 days of retrieval for domestic, 21 days for international. Late filings require written justification and are subject to enhanced fraud scrutiny. No payout if filed beyond 30 days without exceptional circumstances."
+    },
+    {
+      "clause_id": "DGCA-BAG-011",
+      "title": "Multiple Bag Consolidation Rule",
+      "category": "hard_shell",
+      "cap_inr": 20000,
+      "depreciation_rate_per_year": 0.10,
+      "allowance_inr": 0,
+      "text": "Per-passenger aggregate cap across all checked bags remains INR 20,000 domestic / INR 170,000 international. Individual bag claims are prorated if total declared value exceeds aggregate cap."
+    },
+    {
+      "clause_id": "DGCA-BAG-012",
+      "title": "Force Majeure & Security Screening Exclusion",
+      "category": "fraud_triage",
+      "cap_inr": 0,
+      "depreciation_rate_per_year": 0.0,
+      "allowance_inr": 0,
+      "text": "Damage from security screening (X-ray, manual inspection), weather events, or force majeure is excluded from carrier liability. Visual evidence must distinguish handling damage from screening/weather damage patterns."
+    }
+  ]
+}
