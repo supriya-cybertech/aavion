@@ -27,14 +27,119 @@ Airline baggage mishandling and airport incident adjudication remain overwhelmin
 ---
 
 ## System Architecture
+```mermaid
+flowchart TB
+    %% ===================== LAYER 1: PRESENTATION =====================
+    subgraph L1["1. Presentation & Experience Layer — Next.js + @truefoundry/trueforge-ui"]
+        direction LR
+        P_UI["<b>Passenger Incident Portal</b><br/>• Baggage Damage Claim<br/>• Delayed Bag (Auto-PIR)<br/>• Airport Assistance SOS<br/>• Live Claim Status & QR Voucher"]
+        M_UI["<b>Ground Manager HITL Command Center</b><br/>• Generative UI Review Cards<br/>• Side-by-Side OpenCV Visual Diff<br/>• Pending Tool-Approval Queue<br/>• Re-Adjudicate & Ledger Verifier"]
+    end
 
-| Layer | What It Does | Why It Is Separate |
-| :--- | :--- | :--- |
-| **TrueForge Harness** | Runs the agent loop, isolated sub-agents, `ask-user-questions`, Generative UI, and Tool Approval pause | Keeps reasoning, step-level traces, and human consent in one auditable runtime |
-| **FastMCP Server** | Sole typed interface to OCR, OpenCV visual diffing, policy RAG, deterministic math, and settlement actions | Capability minimization — tools that do not exist cannot be invoked or abused |
-| **Deterministic Engine** | Executes OpenCV structural change detection, spatio-temporal $\Delta t$ fraud checks, and pure Python payout math | Strips visual measurement and financial arithmetic out of probabilistic token generation |
-| **FastAPI + Next.js** | 3-mode Passenger Portal (Damage, Delayed/PIR, Assistance) + Ground Manager HITL Command Center | Separates passenger intake and visual diff review from the agent orchestration loop |
-| **SQLite (WAL) + SHA-256 Log** | Stores PNR check-in baselines, claim state machine, idempotency ledger, and hash-chained audit records | Crash-safe, zero-config, locally inspectable, and cryptographically tamper-evident |
+    %% ===================== LAYER 2: API & ORCHESTRATION =====================
+    subgraph L2["2. Orchestration & Agent Harness Layer — TrueForge + FastAPI Gateway"]
+        direction TB
+        API["<b>FastAPI REST & Media Gateway (:8000)</b><br/>Auth / CORS • Image Upload • Static Diff Serving • Demo Baselines"]
+
+        subgraph TF["TrueForge Agent Runtime (:8790)"]
+            direction TB
+            ORCH["<b>AAVION Lead Orchestrator</b><br/>SKILL.md Airline SOPs • Context Engineering • Session Trace"]
+
+            subgraph ADLC["4-Agent Driven Lifecycle (Isolated TrueForge Subagents)"]
+                direction LR
+                A1["<b>Agent 1: Ingestion & OCR</b><br/>PNR & Tag Extraction<br/>Confidence Check (&lt;80% Fallback)<br/>T_submission &amp; T_retrieval"]
+                A2["<b>Agent 2: Visual &amp; Fraud Audit</b><br/>Baseline vs. Damage Diff<br/>Spatio-Temporal Delta (Δt &gt; 60m)<br/>Composite Fraud Risk (0–100)"]
+                A3["<b>Agent 3: Policy RAG &amp; Math</b><br/>DGCA / Carrier Clause Retrieval<br/>Zero-LLM Arithmetic Delegation<br/>Citation + Formula Breakdown"]
+                A4["<b>Agent 4: Synthesis &amp; HITL</b><br/>Reasoning Trace Assembly<br/>Generative UI Card Rendering<br/>Gated Action Proposal"]
+            end
+
+            GATE{{"<b>TrueForge Tool Approval Gate</b><br/>Mandatory Human Checkpoint<br/>(Pause • Inspect • Approve / Deny)"}}
+        end
+    end
+
+    %% ===================== LAYER 3: MCP TOOLING =====================
+    subgraph L3["3. Tool Execution Layer — Python FastMCP Server (:8001)"]
+        direction LR
+        subgraph READ_MCP["Autonomous Read &amp; Compute Tools (Auto-Run)"]
+            direction TB
+            T1["<b>ocr_extract_and_lookup</b><br/>Tag/PNR Parse + Baseline Fetch"]
+            T2["<b>visual_fraud_audit</b><br/>OpenCV Diff Heatmap + Δt + EXIF"]
+            T3["<b>policy_rag_retrieve</b><br/>Vector Cosine Top-K Clauses"]
+            T4["<b>calculate_deterministic_payout</b><br/>min(Cap, Value) - Dep + Allow"]
+        end
+
+        subgraph WRITE_MCP["Irreversible Action Tools (Tool Approval Required)"]
+            direction TB
+            W1["<b>disburse_claim_payout</b><br/>Commit Settlement + QR Voucher"]
+            W2["<b>issue_interim_voucher</b><br/>Essential-Kit Allowance"]
+            W3["<b>permanently_reject_claim</b><br/>Formal Denial Notice"]
+            W4["<b>escalate_to_fraud_team</b><br/>Lock Claim + SIU Alert"]
+        end
+    end
+
+    %% ===================== LAYER 4: DATA & INTEGRITY =====================
+    subgraph L4["4. Data, Policy Corpus &amp; Tamper-Evident Audit Layer"]
+        direction LR
+        DB[("<b>Relational Store</b><br/>PostgreSQL / SQLite<br/>Baselines • Claims • State")]
+        OBJ[("<b>Media &amp; Artifact Store</b><br/>AWS S3 / Local Static<br/>Check-in Scans • Diff PNGs")]
+        VEC[("<b>Policy Vector Index</b><br/>FAISS / ChromaDB / TF-IDF<br/>Carrier &amp; DGCA Manuals")]
+        AUDIT[("<b>Immutable Audit Ledger</b><br/>SHA-256 Hash Chain<br/>curr = H(prev + payload)")]
+    end
+
+    %% ===================== CONNECTIONS =====================
+    P_UI -->|"Submit Incident + Photo"| API
+    API -->|"Trigger Workflow"| ORCH
+    ORCH --> A1
+    A1 --> A2 --> A3 --> A4
+
+    %% Fallback Clarification Loop
+    A1 -.->|"Low OCR Confidence<br/>(ask-user-questions)"| P_UI
+
+    %% Subagents to Autonomous MCP Tools
+    A1 --> T1
+    A2 --> T2
+    A3 --> T3
+    A3 --> T4
+
+    %% Agent 4 to Approval Gate & HITL Dashboard
+    A4 -->|"Stream Review Card"| M_UI
+    A4 -->|"Request Irreversible Tool"| GATE
+    GATE <-->|"Approve / Deny + Reason"| M_UI
+
+    %% Re-adjudication Loop
+    M_UI -.->|"Deny &amp; Request Re-Adjudication"| A3
+
+    %% Approved Execution
+    GATE -->|"Authorized Execution Only"| WRITE_MCP
+
+    %% Storage Bindings
+    T1 <--> DB
+    T2 <--> OBJ
+    T3 <--> VEC
+    WRITE_MCP --> DB
+    WRITE_MCP -->|"Append Signed Record"| AUDIT
+    ORCH -->|"Log Steps &amp; Trace"| AUDIT
+    M_UI -.->|"Verify Chain Integrity"| AUDIT
+
+    %% ===================== LIGHT-MODE EXECUTIVE STYLING =====================
+    classDef client fill:#F8FAFC,stroke:#334155,stroke-width:1.5px,color:#0F172A
+    classDef gateway fill:#F1F5F9,stroke:#475569,stroke-width:1.5px,color:#0F172A
+    classDef orch fill:#EFF6FF,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
+    classDef agent fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
+    classDef gate fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#92400E
+    classDef readTool fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#065F46
+    classDef writeTool fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#991B1B
+    classDef store fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#4C1D95
+
+    class P_UI,M_UI client
+    class API gateway
+    class ORCH orch
+    class A1,A2,A3,A4 agent
+    class GATE gate
+    class T1,T2,T3,T4 readTool
+    class W1,W2,W3,W4 writeTool
+    class DB,OBJ,VEC,AUDIT store
+
 
 ---
 
