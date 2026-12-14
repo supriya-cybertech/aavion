@@ -353,15 +353,14 @@ Moving AAVION from a validated hackathon prototype to airline-grade production r
 
 Built for **Code Relay 5.0 — Track: Harness Protocol Audit**.
 
-| Member | Focus Area | Links |
-| :--- | :--- | :--- |
+| Member | Focus Area |
+| :--- | :--- |
 | **[Supriya ]** | Backend Architecture, Aavion ADLC Pipeline, OpenCV Visual Diff, Policy RAG Corpus & Verification Drills & FastMCP Tools 
-
 | **[Rohit ]** | Frontend Portal, Ground Manager HITL UI & TrueForge Integration 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
+This project is licensed under the **Apache License 2.0** — see the [LICENSE](./LICENSE) file for details.
 
 > *Disclaimer: All passenger PNRs, baggage tags, check-in scans, and settlement vouchers in this repository are 100% synthetic data generated strictly for demonstration and protocol auditing.*
