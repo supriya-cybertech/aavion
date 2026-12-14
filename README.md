@@ -32,14 +32,14 @@ flowchart TB
     %% ===================== LAYER 1: PRESENTATION =====================
     subgraph L1["1. Presentation & Experience Layer — Next.js + @truefoundry/trueforge-ui"]
         direction LR
-        P_UI["<b>Passenger Incident Portal</b><br/>• Baggage Damage Claim<br/>• Delayed Bag (Auto-PIR)<br/>• Airport Assistance SOS<br/>• Live Claim Status & QR Voucher"]
-        M_UI["<b>Ground Manager HITL Command Center</b><br/>• Generative UI Review Cards<br/>• Side-by-Side OpenCV Visual Diff<br/>• Pending Tool-Approval Queue<br/>• Re-Adjudicate & Ledger Verifier"]
+        P_UI["<b>Passenger Incident Portal</b><br/>• Baggage Damage Claim<br/>• Delayed Bag (Auto-PIR)<br/>• Airport Assistance SOS<br/>• Live Claim Status &amp; QR Voucher"]
+        M_UI["<b>Ground Manager HITL Command Center</b><br/>• Generative UI Review Cards<br/>• Side-by-Side OpenCV Visual Diff<br/>• Pending Tool-Approval Queue<br/>• Re-Adjudicate &amp; Ledger Verifier"]
     end
 
     %% ===================== LAYER 2: API & ORCHESTRATION =====================
     subgraph L2["2. Orchestration & Agent Harness Layer — TrueForge + FastAPI Gateway"]
         direction TB
-        API["<b>FastAPI REST & Media Gateway (:8000)</b><br/>Auth / CORS • Image Upload • Static Diff Serving • Demo Baselines"]
+        API["<b>FastAPI REST &amp; Media Gateway (:8000)</b><br/>Auth / CORS • Image Upload • Static Diff Serving • Demo Baselines"]
 
         subgraph TF["TrueForge Agent Runtime (:8790)"]
             direction TB
@@ -47,7 +47,7 @@ flowchart TB
 
             subgraph ADLC["4-Agent Driven Lifecycle (Isolated TrueForge Subagents)"]
                 direction LR
-                A1["<b>Agent 1: Ingestion & OCR</b><br/>PNR & Tag Extraction<br/>Confidence Check (&lt;80% Fallback)<br/>T_submission &amp; T_retrieval"]
+                A1["<b>Agent 1: Ingestion &amp; OCR</b><br/>PNR &amp; Tag Extraction<br/>Confidence Check (&lt;80% Fallback)<br/>T_submission &amp; T_retrieval"]
                 A2["<b>Agent 2: Visual &amp; Fraud Audit</b><br/>Baseline vs. Damage Diff<br/>Spatio-Temporal Delta (Δt &gt; 60m)<br/>Composite Fraud Risk (0–100)"]
                 A3["<b>Agent 3: Policy RAG &amp; Math</b><br/>DGCA / Carrier Clause Retrieval<br/>Zero-LLM Arithmetic Delegation<br/>Citation + Formula Breakdown"]
                 A4["<b>Agent 4: Synthesis &amp; HITL</b><br/>Reasoning Trace Assembly<br/>Generative UI Card Rendering<br/>Gated Action Proposal"]
@@ -60,7 +60,7 @@ flowchart TB
     %% ===================== LAYER 3: MCP TOOLING =====================
     subgraph L3["3. Tool Execution Layer — Python FastMCP Server (:8001)"]
         direction LR
-        subgraph READ_MCP["Autonomous Read &amp; Compute Tools (Auto-Run)"]
+        subgraph READ_MCP["Autonomous Read & Compute Tools (Auto-Run)"]
             direction TB
             T1["<b>ocr_extract_and_lookup</b><br/>Tag/PNR Parse + Baseline Fetch"]
             T2["<b>visual_fraud_audit</b><br/>OpenCV Diff Heatmap + Δt + EXIF"]
@@ -78,7 +78,7 @@ flowchart TB
     end
 
     %% ===================== LAYER 4: DATA & INTEGRITY =====================
-    subgraph L4["4. Data, Policy Corpus &amp; Tamper-Evident Audit Layer"]
+    subgraph L4["4. Data, Policy Corpus & Tamper-Evident Audit Layer"]
         direction LR
         DB[("<b>Relational Store</b><br/>PostgreSQL / SQLite<br/>Baselines • Claims • State")]
         OBJ[("<b>Media &amp; Artifact Store</b><br/>AWS S3 / Local Static<br/>Check-in Scans • Diff PNGs")]
@@ -90,7 +90,9 @@ flowchart TB
     P_UI -->|"Submit Incident + Photo"| API
     API -->|"Trigger Workflow"| ORCH
     ORCH --> A1
-    A1 --> A2 --> A3 --> A4
+    A1 --> A2
+    A2 --> A3
+    A3 --> A4
 
     %% Fallback Clarification Loop
     A1 -.->|"Low OCR Confidence<br/>(ask-user-questions)"| P_UI
@@ -139,6 +141,7 @@ flowchart TB
     class T1,T2,T3,T4 readTool
     class W1,W2,W3,W4 writeTool
     class DB,OBJ,VEC,AUDIT store
+```
 
 
 ---
