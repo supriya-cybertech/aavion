@@ -217,14 +217,32 @@ To eliminate hallucination in AAVION's two highest-stakes outputs — **fraud tr
 
 ---
 
-## The "Propose → Commit" Financial Security Gateway
+## Claim State Machine (Propose → Commit)
 
-Consequential settlement actions never execute in a single step:
+```mermaid
+stateDiagram-v2
+    [*] --> INTAKE
+    INTAKE --> CLARIFICATION_REQUIRED : OCR confidence < 0.80
+    CLARIFICATION_REQUIRED --> VISUAL_AUDIT : Tag confirmed by passenger
+    INTAKE --> VISUAL_AUDIT : OCR confidence >= 0.80
 
-1. **Propose.** Agents 1–3 complete read-only verification and deterministic math. Agent 4 stores an immutable settlement draft (`PENDING_MANAGER_APPROVAL`) with the retrieved clause citation, annotated diff image URL, and exact math trace.
-2. **Human Approval.** TrueForge pauses execution on any gated tool (`disburse_claim_payout`, `permanently_reject_claim`, `escalate_to_fraud_team`) and surfaces the exact tool arguments to the Ground Manager. Approval validity is strictly **per-call (`Once`)**, never session-wide.
-3. **Commit & Hash-Chain.** Upon authorization, the backend validates state preconditions, prevents duplicate disbursement, generates a verified settlement voucher, and appends an immutable audit record where:
-   $$\text{curr\_hash} = \text{SHA-256}(\text{prev\_hash} \parallel \text{canonical\_payload\_json})$$
+    VISUAL_AUDIT --> POLICY_MATH : OpenCV diff and delta-t computed
+    POLICY_MATH --> PENDING_MANAGER_APPROVAL : Draft persisted in SQLite WAL
+
+    PENDING_MANAGER_APPROVAL --> RE_ADJUDICATING : Manager Deny + feedback
+    RE_ADJUDICATING --> POLICY_MATH : Recompute deterministic payout
+
+    PENDING_MANAGER_APPROVAL --> COMMITTED : Allow disburse_claim_payout
+    PENDING_MANAGER_APPROVAL --> REJECTED : Allow permanently_reject_claim
+    PENDING_MANAGER_APPROVAL --> ESCALATED_SIU : Allow escalate_to_fraud_team
+
+    COMMITTED --> [*] : Append SHA-256 ledger block
+    REJECTED --> [*] : Append SHA-256 ledger block
+    ESCALATED_SIU --> [*] : Append SHA-256 ledger block
+```
+
+**Server-enforced transitions:** Every terminal settlement state is persisted in SQLite WAL and hash-chained, preventing silent bypasses or duplicate payouts after a crash.
+
 
 ### Why the Agent Cannot Bypass the Gate
 * **No silent payout tool exists.** Read/compute tools (`run_ocr_and_lookup`, `run_visual_fraud_audit`, `retrieve_policy_and_calculate_payout`) have zero write access to settlement state.
