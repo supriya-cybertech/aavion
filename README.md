@@ -324,3 +324,44 @@ aavion/
 * **Degraded Tag OCR.** Torn, wet, or obscured baggage tags reduce OCR accuracy — precisely the claims most likely to occur after mishandling. AAVION mitigates this via a confidence-gated manual confirmation fallback rather than guessing.
 * **HITL Variance & Latency.** Keeping a human Ground Manager in the approval loop is central to financial safety, but remains the primary latency bottleneck and a potential source of inter-manager decision variance.
 * **Synthetic Data & Mock Settlement.** Current baselines, claims, and payouts use synthetic luggage imagery and a local settlement voucher adapter — there is no live airline DCS/WorldTracer or bank payout integration in this hackathon prototype.
+
+---
+
+---
+
+## Production Roadmap (Post-Hackathon)
+
+Moving AAVION from a validated hackathon prototype to airline-grade production requires four infrastructure upgrades:
+
+| Phase | Upgrade | Target Capability |
+| :--- | :--- | :--- |
+| **Phase 1: Core Integrations** | Airline DCS & WorldTracer API adapters | Replace local synthetic baselines with live check-in camera feeds and real PIR creation |
+| **Phase 2: Retrieval & Scale** | Migrate TF-IDF → FAISS / Qdrant + PostgreSQL | Sub-50ms hybrid policy retrieval across multi-carrier manuals with concurrent manager sessions |
+| **Phase 3: Enterprise Security** | OAuth2 / RBAC + Hardware Key Signing | Role-scoped approval thresholds (e.g., Duty Manager vs. Station Head for high-value claims) |
+| **Phase 4: Settlement Rails** | UPI / Payment Gateway & Loyalty APIs | Real-time disbursement and airline wallet credits behind the existing Propose → Commit gate |
+
+---
+
+## Demo & Artifacts
+
+- **Audit Chain Verification Endpoint:** `GET http://127.0.0.1:8000/api/audit/verify`
+- **FastMCP Server Endpoint:** `http://127.0.0.1:8001/mcp`
+
+---
+
+## Team
+
+Built for **Code Relay 5.0 — Track: Harness Protocol Audit**.
+
+| Member | Focus Area | Links |
+| :--- | :--- | :--- |
+| **[Supriya ]** | Backend Architecture, Aavion ADLC Pipeline, OpenCV Visual Diff, Policy RAG Corpus & Verification Drills & FastMCP Tools 
+
+| **[Rohit ]** | Frontend Portal, Ground Manager HITL UI & TrueForge Integration 
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
+
+> *Disclaimer: All passenger PNRs, baggage tags, check-in scans, and settlement vouchers in this repository are 100% synthetic data generated strictly for demonstration and protocol auditing.*
