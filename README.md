@@ -146,53 +146,57 @@ flowchart TB
 
 ---
 
-## Agent Workflow (4-Stage ADLC + HITL Gate)
+## Agent Workflow
+
 ```mermaid
-flowchart LR
-    IN["<b>INTAKE</b><br/>Damage · PIR · SOS"]
+sequenceDiagram
+    autonumber
+    actor Passenger
+    participant A1 as Agent 1 (OCR)
+    participant A2 as Agent 2 (Visual)
+    participant A3 as Agent 3 (Policy)
+    participant A4 as Agent 4 (Synthesis)
+    participant MCP as FastMCP Server
+    participant Gate as Approval Gate
+    actor Manager as Ground Manager
 
-    subgraph PIPE["Chiron ADLC — 4-Stage Pipeline"]
-        direction LR
-        A1["<b>01 · Ingestion &amp; OCR</b><br/>PNR &amp; Tag Parse"]
-        A2["<b>02 · Visual &amp; Fraud Audit</b><br/>OpenCV Diff + Δt"]
-        A3["<b>03 · Policy RAG &amp; Math</b><br/>Clauses + Pure Python"]
-        A4["<b>04 · Synthesis</b><br/>Review Card Draft"]
+    Passenger->>A1: Submit incident photo, PNR, and tag
+    A1->>MCP: ocr_extract_and_lookup
+    MCP-->>A1: PNR, tag ID, pre-flight baseline, confidence
+    opt OCR confidence below 0.80
+        A1-->>Passenger: ask-user-questions (clarify blurry tag)
+        Passenger->>A1: Confirmed PNR and tag ID
     end
+    A1->>A2: Verified claim_id and baseline reference
 
-    CLARIFY["<b>Human Clarification</b><br/>ask-user-questions"]
-    GATE{{"<b>05 · HITL Approval Gate</b><br/>Per-Call Pause (Once)"}}
-    COMMIT["<b>06 · Commit Action</b><br/>Voucher · Payout · SIU"]
-    AUDIT[("<b>SHA-256 Ledger</b><br/>Immutable Hash Chain")]
+    A2->>MCP: visual_fraud_audit (OpenCV diff + delta-t)
+    MCP-->>A2: Diff overlay URL, delta-t flag, fraud score (0-100)
+    A2->>A3: Verified visual and fraud evidence only
 
-    %% Main Pipeline Spine
-    IN ==> A1
-    A1 ==>|"conf &ge; 0.80"| A2
-    A2 ==> A3
-    A3 ==> A4
-    A4 ==> GATE
-    GATE ==>|"Allow"| COMMIT
-    COMMIT ==> AUDIT
+    A3->>MCP: policy_rag_retrieve (DGCA and carrier manuals)
+    MCP-->>A3: Top-K policy clauses, cap, and depreciation rules
+    A3->>MCP: calculate_deterministic_payout (pure Python)
+    MCP-->>A3: Exact payout figure and formula breakdown
+    A3->>A4: Clause citations, diff URL, and math trace
 
-    %% Exception & Re-Adjudication Loops
-    A1 -.->|"conf &lt; 0.80"| CLARIFY
-    CLARIFY -.->|"Verified"| A2
-    GATE -.->|"Deny + Manager Feedback"| A3
+    A4->>MCP: Save draft (PENDING_MANAGER_APPROVAL)
+    MCP-->>A4: draft_id and canonical payload hash
+    A4-->>Manager: Render Ground Manager Review Card
+    A4->>Gate: Propose gated tool call with exact arguments
+    Gate-->>Manager: Pause and show exact tool call
 
-    %% Styling
-    style PIPE fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1px,stroke-dasharray:4 4,color:#334155
-
-    classDef intake fill:#F8FAFC,stroke:#334155,stroke-width:1.5px,color:#0F172A
-    classDef stage fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
-    classDef gate fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#92400E
-    classDef commit fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#065F46
-    classDef store fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#4C1D95
-
-    class IN intake
-    class A1,A2,A3,A4 stage
-    class CLARIFY,GATE gate
-    class COMMIT commit
-    class AUDIT store
+    alt Manager clicks Allow (Once)
+        Manager->>Gate: Allow
+        Gate->>MCP: Execute approved settlement tool
+        MCP->>MCP: Commit state and append SHA-256 audit hash
+        MCP-->>Passenger: Verified QR voucher and settlement brief
+    else Manager clicks Deny with feedback
+        Manager->>Gate: Deny with policy override reason
+        Gate-->>A3: Loop back for deterministic re-adjudication
+    end
 ```
+
+**Six steps:** Ingestion & OCR → Visual & Fraud Audit (OpenCV + Δt) → Policy RAG & Deterministic Math → Propose Draft → TrueForge Human Approval → Commit Action & SHA-256 Audit Log.
 
 
 
