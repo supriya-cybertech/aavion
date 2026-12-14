@@ -147,29 +147,42 @@ flowchart TB
 ---
 
 ## Agent Workflow (4-Stage ADLC + HITL Gate)
+```mermaid
+flowchart TD
+    IN["<b>Passenger Intake</b><br/>Damage / Delayed PIR / Assistance"]
+    A1["<b>[1] Agent 1: Ingestion &amp; OCR</b><br/>PNR &amp; Baggage Tag Extraction"]
+    CLARIFY["<b>ask-user-questions</b><br/>Human Clarification Fallback"]
+    A2["<b>[2] Agent 2: Visual Baseline &amp; Fraud Audit</b><br/>OpenCV Diff Overlay + Spatio-Temporal Δt"]
+    A3["<b>[3] Agent 3: Policy RAG &amp; Deterministic Math</b><br/>Clause Retrieval + Pure Python Payout Formula"]
+    A4["<b>[4] Agent 4: Response Synthesis</b><br/>Structured Ground Manager Review Card → Propose Draft"]
+    GATE{{"<b>[5] TrueForge Human Approval Gate</b><br/>Per-Call Pause: Allow / Deny &amp; Re-Adjudicate"}}
+    COMMIT["<b>[6] Commit Action</b><br/>Voucher / Payout / Escalation"]
+    AUDIT[("<b>SHA-256 Immutable Audit Log</b><br/>Tamper-Evident Hash Chain")]
 
-```text
-Passenger Intake (Damage / Delayed PIR / Assistance)
-       │
-       ▼
-[1] Agent 1: Ingestion & OCR ──(confidence < 0.80?)──▶ ask-user-questions (Human Clarification)
-       │
-       ▼
-[2] Agent 2: Visual Baseline & Fraud Audit (OpenCV Diff Overlay + Spatio-Temporal Δt)
-       │
-       ▼
-[3] Agent 3: Policy RAG & Deterministic Math (Clause Retrieval + Pure Python Payout Formula)
-       │
-       ▼
-[4] Agent 4: Response Synthesis (Structured Ground Manager Review Card → Propose Draft)
-       │
-       ▼
-[5] TrueForge Human Approval Gate (Per-Call Pause: Allow / Deny & Re-Adjudicate)
-       │                                      │
-       │ (Allow)                              │ (Deny + Manager Feedback)
-       ▼                                      └──────────────▶ Loop back to Agent 3
-[6] Commit Action (Voucher / Payout / Escalation) ──▶ SHA-256 Immutable Audit Log
+    IN --> A1
+    A1 -.->|"confidence &lt; 0.80"| CLARIFY
+    CLARIFY -.->|"Verified PNR / Tag"| A2
+    A1 -->|"confidence ≥ 0.80"| A2
+    A2 --> A3
+    A3 --> A4
+    A4 --> GATE
+    GATE -->|"Allow"| COMMIT
+    GATE -.->|"Deny + Manager Feedback"| A3
+    COMMIT --> AUDIT
+
+    classDef intake fill:#F8FAFC,stroke:#334155,stroke-width:1.5px,color:#0F172A
+    classDef agent fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
+    classDef gate fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#92400E
+    classDef commit fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#065F46
+    classDef store fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#4C1D95
+
+    class IN intake
+    class A1,A2,A3,A4 agent
+    class CLARIFY,GATE gate
+    class COMMIT commit
+    class AUDIT store
 ```
+
 
 ---
 
